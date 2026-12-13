@@ -53,14 +53,15 @@ https://developer.atlassian.com/console/install/e97b9599-8ca6-4494-ab45-37031239
 
 ## Testing instructions for judges
 1. Open the installation link, choose your site and **Jira**, and approve the scopes (read:jira-work, write:jira-work, storage:app).
-2. Go to **Apps → Precedent — Decision Log** and click **Load sample decisions** (8 clearly-labelled sample decisions; **Remove sample data** deletes them).
-3. Open any issue. Add a comment such as: *"We agreed to raise the webhook timeout to 30 seconds because the partner gateway cold-starts."* Refresh the issue: the **Precedent** panel (Apps / issue panel button) lists it under *Spotted in comments*. Click **Capture as decision** → **Record decision**.
+2. Go to **Apps → Precedent — Decision Log** (on the Pixelcraft dev site: https://pixelcraft-dev.atlassian.net/jira/apps/e97b9599-8ca6-4494-ab45-3703123943b0/8cca3bd0-25c6-4898-b587-51674313e1ad) and click **Load sample decisions** (8 clearly-labelled sample decisions; **Remove sample data** deletes them).
+3. Open any issue. Add a comment such as: *"We agreed to raise the webhook timeout to 30 seconds because the partner gateway cold-starts."* Refresh the issue: open the **Precedent** panel from **View app actions → Precedent**; it lists it under *Spotted in comments*. Click **Capture as decision** → **Record decision**. The page reloads by itself after about 1.5 s and the "📌 Decision recorded" comment appears in the Activity feed.
 4. Create an issue titled *"Webhooks fail when partner endpoint times out"* — the panel shows the sample decision "Retry webhooks with exponential backoff" as a related precedent.
 5. Decision Log → search *"which flag system for rollouts"*: the superseded LaunchDarkly decision and its replacement appear. Open **Due for revisit**.
 6. Rovo chat → choose the **Precedent** agent → ask *"Have we already decided how to handle webhook retries?"* or, on an issue, *"What decisions are hidden in this issue's comments?"*
 7. MCP: in Rovo Studio, add the "Precedent decisions" MCP tools to a custom agent.
 
-## Video (YouTube, public, < 5 min)
+## Video (YouTube only, public, < 5 min)
+Codegeist 2026 requires YouTube: "must be uploaded to and made publicly visible on YouTube". Vimeo and Youku are not mentioned.
 <PASTE YouTube URL> — file: /workspace/codegeist/media/precedent-demo.mp4 (≈1:43)
 
 ## Code repository

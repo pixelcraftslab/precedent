@@ -31,8 +31,12 @@ Scopes: `read:jira-work`, `write:jira-work` (only to post the optional "Decision
 
 1. Install the app on a Jira site (installation link in the Devpost submission).
 2. Open **Apps → Precedent — Decision Log** and click **Load sample decisions** (clearly labelled; **Remove sample data** deletes them).
-3. Open any issue and add a comment such as *"We agreed to raise the webhook timeout to 30 seconds because the partner gateway cold-starts."* The Precedent panel shows it under *Spotted in comments*; click **Capture as decision**.
+3. Open any issue, open the Precedent panel from **View app actions → Precedent**, and add a comment such as *"We agreed to raise the webhook timeout to 30 seconds because the partner gateway cold-starts."* The Precedent panel shows it under *Spotted in comments*; click **Capture as decision**.
 4. In Rovo chat, pick the **Precedent** agent and ask *"Have we already decided how to handle webhook retries?"*
+
+On the Pixelcraft dev site the Decision Log is at https://pixelcraft-dev.atlassian.net/jira/apps/e97b9599-8ca6-4494-ab45-3703123943b0/8cca3bd0-25c6-4898-b587-51674313e1ad (requires access to that site).
+
+After **Record decision** with the comment box ticked, the app shows "Recorded DEC-n · comment posted to the issue" and reloads the Jira page after about 1.5 s, so the new "📌 Decision recorded" comment appears in the Activity feed without a manual reload.
 
 ## Develop
 
