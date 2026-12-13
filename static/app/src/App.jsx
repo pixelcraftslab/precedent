@@ -73,7 +73,18 @@ function IssuePanel({ issueKey }) {
   useEffect(() => { load(); }, [load]);
   const save = async (f) => {
     setSaving(true);
-    try { const d = await invoke('recordDecision', { ...f, issueKey }); setToast('Recorded ' + d.id); setForm(null); await load(); } catch (e) { setErr(String(e.message || e)); }
+    try { const d = await invoke('recordDecision', { ...f, issueKey }); setForm(null); await load();
+      if (f.postComment) {
+        // Make the new "📌 Decision recorded" comment show up in Jira's Activity feed without a manual reload.
+        // view.refresh() re-fetches the issue page data in place (supported by Jira issue panel/action modules);
+        // if the host can't refresh, fall back to a full reload of the page.
+        setToast('Recorded ' + d.id + ' · comment posted to the issue');
+        // A full reload is what reliably shows the new comment (it appeared only after a manual reload before),
+        // so reload the page after a short moment that lets the Recorded toast be seen.
+        setTimeout(async () => {
+          try { await router.reload(); } catch (e) { try { await view.refresh(); } catch (e2) { /* standalone/demo */ } }
+        }, 1500);
+      } else setToast('Recorded ' + d.id); } catch (e) { setErr(String(e.message || e)); }
     setSaving(false); setTimeout(() => setToast(''), 3000);
   };
   const update = async (id, patch) => { await invoke('updateDecision', { id, patch }); load(); };

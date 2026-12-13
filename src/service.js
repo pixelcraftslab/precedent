@@ -169,3 +169,29 @@ export async function onComment(event) {
 }
 
 export { summarizeDecision };
+
+// Admin maintenance (web trigger, token protected): remove a decision, optionally its "Decision recorded" comment.
+export async function deleteDecision(id, { deleteComment = false } = {}) {
+  const d = await store.getDecision(id);
+  if (!d) throw new Error('No decision ' + id);
+  await store.deleteDecision(id);
+  const commentsDeleted = [];
+  if (deleteComment && d.issueKey) {
+    const issue = await fetchIssue(d.issueKey, { asApp: true });
+    for (const c of issue.comments) {
+      if (c.text.startsWith('📌 Decision recorded (' + id + ')')) {
+        const r = await api.asApp().requestJira(route`/rest/api/3/issue/${d.issueKey}/comment/${c.id}`, { method: 'DELETE' });
+        commentsDeleted.push(c.id + ':' + r.status);
+      }
+    }
+  }
+  return { deleted: id, commentsDeleted };
+}
+
+export async function patchDecision(id, patch) {
+  const d = await store.getDecision(id);
+  if (!d) throw new Error('No decision ' + id);
+  Object.assign(d, patch);
+  await store.putDecision(d);
+  return d;
+}
