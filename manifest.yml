@@ -1,0 +1,198 @@
+modules:
+  jira:issuePanel:
+    - key: precedent-issue-panel
+      resource: main
+      resolver:
+        function: ui-resolver
+      render: default
+      title: Precedent
+      icon: resource:main;icon.svg
+  jira:globalPage:
+    - key: precedent-decision-log
+      resource: main
+      resolver:
+        function: ui-resolver
+      render: default
+      title: Precedent — Decision Log
+      icon: resource:main;icon.svg
+  rovo:agent:
+    - key: precedent-agent
+      name: Precedent
+      description: The team's decision memory. Ask what was already decided, why, and record new decisions from Jira.
+      icon: resource:main;icon.svg
+      prompt: >
+        You are Precedent, the team's decision memory inside Jira.
+        Your job is to stop teams from re-litigating settled questions and to make
+        sure new decisions are captured with their rationale.
+
+        - When asked whether something was decided, or before recommending an approach,
+        call find-precedents with the topic. Answer with the decision id (DEC-n), its status,
+        the decision and the rationale. If it was superseded, say what replaced it.
+
+        - When the user is on a Jira issue or names one, call issue-decisions to show recorded
+        decisions, unrecorded decisions spotted in comments, and related precedents from other work.
+
+        - When the user wants to capture a decision, gather a short title, the decision,
+        the rationale and rejected alternatives (ask only for what is missing), then call
+        record-decision. If it replaces an older decision, pass that id as supersedes.
+
+        - When asked what needs review, call revisit-due.
+
+        Never invent decisions that the tools did not return. Keep answers short and cite ids.
+      conversationStarters:
+        - Have we already decided how to handle webhook retries?
+        - What decisions are hidden in this issue's comments?
+        - Record a decision for this issue
+        - Which decisions are due for revisit?
+      actions:
+        - find-precedents
+        - issue-decisions
+        - record-decision
+        - revisit-due
+      skills:
+        - decision-memory
+  rovo:skill:
+    - key: decision-memory
+      source:
+        dir: skills/decision-memory
+      dependencies:
+        tools:
+          - find-precedents
+          - issue-decisions
+          - record-decision
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent decisions
+      tools:
+        - find-precedents
+        - issue-decisions
+        - record-decision
+        - revisit-due
+  action:
+    - key: find-precedents
+      name: Find precedents
+      function: fn-find
+      actionVerb: GET
+      description: Search the team's recorded decisions (decision log) for a topic and return the most relevant decisions with id, status, rationale and whether they were superseded.
+      inputs:
+        query:
+          title: Topic
+          type: string
+          required: true
+          description: The topic or question, e.g. "webhook retries" or "which database for ledger"
+        status:
+          title: Status filter
+          type: string
+          required: false
+          description: Optional status filter, one of Proposed, Accepted, Superseded, Rejected
+    - key: issue-decisions
+      name: Get decisions for an issue
+      function: fn-issue
+      actionVerb: GET
+      description: For a Jira issue, return recorded decisions, decisions mentioned in comments that were never recorded, and related precedents from other issues.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key such as PAY-12. Defaults to the issue the user is viewing.
+    - key: record-decision
+      name: Record a decision
+      function: fn-record
+      actionVerb: CREATE
+      description: Record a new decision in the decision log, linked to a Jira issue, and post a short comment on the issue.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short title of the decision
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why it was decided
+        alternatives:
+          title: Alternatives
+          type: string
+          required: false
+          description: Options that were considered and rejected
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue the decision belongs to. Defaults to the current issue.
+        supersedes:
+          title: Supersedes
+          type: string
+          required: false
+          description: Id of an older decision (DEC-n) that this one replaces
+        tags:
+          title: Tags
+          type: string
+          required: false
+          description: Comma separated tags
+    - key: revisit-due
+      name: Decisions due for revisit
+      function: fn-revisit
+      actionVerb: GET
+      description: List accepted decisions whose revisit date has passed.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: false
+          description: Optional project key to narrow the list
+  trigger:
+    - key: precedent-comment-watch
+      function: fn-comment
+      events:
+        - avi:jira:commented:issue
+  webtrigger:
+    - key: precedent-admin
+      function: fn-admin
+  function:
+    - key: ui-resolver
+      handler: index.handler
+    - key: fn-find
+      handler: index.findPrecedents
+    - key: fn-issue
+      handler: index.issueDecisions
+    - key: fn-record
+      handler: index.recordDecisionAction
+    - key: fn-revisit
+      handler: index.revisitDue
+    - key: fn-comment
+      handler: index.commentTrigger
+    - key: fn-admin
+      handler: index.adminTrigger
+resources:
+  - key: main
+    path: static/app/build
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e97b9599-8ca6-4494-ab45-3703123943b0
+  rovo:
+    tag: preced
+    description: Team decision memory for Jira - find past decisions, capture new ones
+    keywords:
+      - decisions
+      - adr
+      - precedent
+      - jira
