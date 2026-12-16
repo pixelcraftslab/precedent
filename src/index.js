@@ -70,6 +70,7 @@ export async function adminTrigger(req) {
     else if (op === 'delete') out = await svc.deleteDecision(body.id, { deleteComment: !!body.deleteComment });
     else if (op === 'patch') out = await svc.patchDecision(body.id, body.patch || {});
     else if (op === 'comments') out = (await svc.fetchIssue(body.issueKey, { asApp: true })).comments.map((c) => ({ id: c.id, text: c.text.slice(0, 120) }));
+    else if (op === 'counter') { await store.setCounter(body.value); out = { counter: body.value }; }
     else if (op === 'wipe') { const all = await store.listDecisions(); for (const d of all) await store.deleteDecision(d.id); out = { removed: all.length }; }
     else out = { ok: true };
     return { statusCode: 200, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(out) };

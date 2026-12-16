@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { invoke, view, router } from '@forge/bridge';
 
 const STATUS_STYLE = { Accepted: 'ok', Proposed: 'info', Superseded: 'muted', Rejected: 'bad' };
@@ -143,7 +143,25 @@ function DecisionLog() {
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
   const load = () => invoke('getLog').then(setLog);
+  const latest = useRef({ q: '', status: '' });
+  useEffect(() => { latest.current = { q, status }; }, [q, status]);
   useEffect(() => { load(); }, []);
+  // Keep the counts fresh: a Decision Log tab left open (or restored from cache) must not show stale numbers
+  // after decisions were recorded elsewhere, so reload on focus / when the tab becomes visible, and every 10 s while visible.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.hidden) return;
+      load();
+      // also refresh active search results so they include newly recorded decisions
+      const { q: cq, status: cs } = latest.current;
+      if (cq || cs) invoke('searchDecisions', { query: cq, status: cs }).then(setResults);
+    };
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const t = setInterval(refresh, 10000);
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('pageshow', refresh); document.removeEventListener('visibilitychange', refresh); clearInterval(t); };
+  }, []);
   useEffect(() => {
     if (!q && !status) { setResults(null); return; }
     const t = setTimeout(() => invoke('searchDecisions', { query: q, status }).then(setResults), 250);

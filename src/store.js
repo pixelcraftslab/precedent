@@ -33,3 +33,5 @@ export const listCandidates = () => listByPrefix(CAND);
 export const candidateKey = (issueKey, commentId, idx) => CAND + issueKey + ':' + commentId + ':' + idx;
 export const getCandidate = (k) => kvs.get(k);
 export const putCandidate = (c) => kvs.set(c.key, c);
+
+export const setCounter = (n) => kvs.set(META, n);
