@@ -62,7 +62,7 @@ https://developer.atlassian.com/console/install/e97b9599-8ca6-4494-ab45-37031239
 
 ## Video (YouTube only, public, < 5 min)
 Codegeist 2026 requires YouTube: "must be uploaded to and made publicly visible on YouTube". Vimeo and Youku are not mentioned.
-<PASTE YouTube URL> — file: /workspace/codegeist/media/precedent-demo.mp4 (≈1:43)
+https://youtu.be/jhNA0Td49FM (2:17)
 
 ## Code repository
 https://github.com/pixelcraftslab/precedent (MIT)
